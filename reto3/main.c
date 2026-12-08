@@ -71,7 +71,7 @@ void fiq_handler_c(void)
 
 int main(void)
 {
-    // Configura P2.0-P2.7 como GPIO y P4.10 como EINT0
+    // Configura P2.0-P2.7 como GPIO y P2.10 como EINT0
     PINSEL4 &= ~(0b1100001111111111111111);
     PINSEL4 |= (1u << 20);
 
