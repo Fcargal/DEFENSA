@@ -4,7 +4,6 @@
 
 volatile uint8_t flags;
 
-
 const char* uint8_tToString(uint8_t number)
 {
     static char sNumber[3];
@@ -56,7 +55,9 @@ void irq_handler_c(void)
 {
     if (VICIRQStatus & (1u << 14))
     {
+        // Activa la flag
         flags |= (1u << 0);
+        // Borra la interrupción
         EXTINT = (1u << 0);
     }
 }
@@ -70,13 +71,18 @@ void fiq_handler_c(void)
 
 int main(void)
 {
+    // Configura P2.0-P2.7 como GPIO y P4.10 como EINT0
     PINSEL4 &= ~(0b1100001111111111111111);
     PINSEL4 |= (1u << 20);
 
+    // Configura P2.0-P2.7 como salidas y P2.10 como entrada
     FIO2DIR0 |= 255u;
     FIO2DIR1 &= ~(1 << 2);
+
+    // Activa resistencia pull-up interna en P2.10
     PINMODE4 &= ~(3u << 20);
 
+    // Inicializa UART1 a 9600 baudios y muestra el estado en los LEDs
     lpc_uart myUart1;
     uint8_t err = uart_init(1, 9600, &myUart1);
     if(err == ERR_UART_OK)
@@ -93,30 +99,40 @@ int main(void)
     }
     else
         FIO2SET0 = (1u << 3);
+
+    // Envía mensaje si UART se configuró bien
     if(myUart1.configured)
         uart_print(&myUart1, "hola, versión 2!\r\n");
-
+ 
+    // Configura EINT0 por nivel bajo
     EXTMODE &= ~(1u << 0);
     EXTPOLAR &= ~(1u << 0);
     EXTINT = (1u << 0);
+
+    // Configura EINT0 como IRQ
     VICIntSelect &= ~(1u << 14);
     
+    // Inicializa el contador
     uint8_t counter = 0;
 
+    // Configuración del reloj
     PCLKSEL0 &= ~(1u << 3);
     PCLKSEL0 |= (1u << 2);
     T0PR = 3999u;
 
+    // Limpia flags y habilita la interrupción de EINT0
     flags = 0;
-    // habilitamos la interrupción por EINT0
     VICIntEnable |=(1u << 14);
+    
+    // Bucle principal
     while(1)
     {
         if(flags)
         {
             if (flags & (1u << 0))
                 uart_print(&myUart1, "botón pulsado!\r\n ");
-            counter++;
+                counter++;
+            // Modifica el estado de los LEDs y manda por UART el número
             FIO2CLR0 = ~counter; 
             FIO2SET0 = counter;
             uart_print(&myUart1, "printing number: ");
