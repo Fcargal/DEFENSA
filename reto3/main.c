@@ -17,6 +17,7 @@ const char* uint8_tToString(uint8_t number)
             sNumber[1] = '0'; 
         number %= 10;
         sNumber[2] = number + '0'; 
+        sNumber[3] = 0;
     }
     else if(number >= 10)
     {
