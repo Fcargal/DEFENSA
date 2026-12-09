@@ -31,7 +31,7 @@ LDFLAGS := \
 	-Wl,--gc-sections \
 	-Wl,-Map=$(TARGET).map
 
-OBJS := startup.o uart.o leds.o main.o
+OBJS := startup.o uart.o leds.o button.o main.o
 
 
 all: $(TARGET).elf $(TARGET).bin

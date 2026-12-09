@@ -87,20 +87,13 @@ int main(void)
 
     // Envía mensaje si UART se configuró bien
     if(myUart1.configured)
-        uart_print(&myUart1, "hola, versión 2!\r\n");
-    
-    // Configuración del reloj
-    PCLKSEL0 &= ~(1u << 3);
-    PCLKSEL0 |= (1u << 2);
-    T0PR = 3999u;
+        uart_print(&myUart1, "UART FUNCIONA\r\n");
 
     // Inicializa el contador
     uint8_t counter = 0;
 
-    // Limpia flags y habilita la interrupción de EINT0
-    EXTINT = (1u << 0);
+    // Limpia flags
     flags = 0;
-    VICIntEnable |= (1u << 14);
     
     // Bucle principal
     while(1)
