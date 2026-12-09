@@ -104,8 +104,8 @@ int main(void)
     if(myUart1.configured)
         uart_print(&myUart1, "hola, versión 2!\r\n");
  
-    // Configura EINT0 por nivel bajo
-    EXTMODE &= ~(1u << 0);
+    // Configura EINT0 por flanco bajo
+    EXTMODE |= (1u << 0);
     EXTPOLAR &= ~(1u << 0);
     EXTINT = (1u << 0);
 
