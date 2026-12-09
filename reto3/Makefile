@@ -45,7 +45,10 @@ uart.o: uart.c
 leds.o: leds.c leds.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
-main.o: main.c leds.h
+button.o: button.c button.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+main.o: main.c leds.h button.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(TARGET).elf: $(OBJS) linker.ld
