@@ -2,6 +2,7 @@
 #include "lpc2378.h"
 #include "uart.h"
 #include "leds.h"
+#include "button.h"
 
 volatile uint8_t flags;
 
@@ -37,21 +38,6 @@ const char* uint8_tToString(uint8_t number)
     return sNumber;
 }
 
-void delay_ms(uint32_t ms)
-{
-    if (ms == 0u)
-        return;
-
-    T0TCR = 2u;
-    T0TCR = 1u;
-    while (T0TC < ms)
-    {
-        // Espera activa
-    }
-
-    T0TCR = 0u;
-}
-
 /* Required by startup.S */
 void irq_handler_c(void)
 {
@@ -76,20 +62,8 @@ int main(void)
     // Inicializa los LEDs
     leds_init();
 
-    // Configura P2.10 como EINT0 y como entrada
-    PINSEL4 &= ~(3u << 20);
-    PINSEL4 |= (1u << 20);
-    FIO2DIR1 &= ~(1 << 2);
-
-    // Activa resistencia pull-up interna en P2.10
-    PINMODE4 &= ~(3u << 20);
-
-    // Configura EINT0 por flanco bajo
-    EXTMODE |= (1u << 0);
-    EXTPOLAR &= ~(1u << 0);
-
-    // Configura EINT0 como IRQ
-    VICIntSelect &= ~(1u << 14);
+    // Inicializa el boton y la interrupción de este
+    button_init();
 
     // Inicializa UART1 a 9600 baudios y muestra el estado en los LEDs
     lpc_uart myUart1;
