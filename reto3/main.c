@@ -59,6 +59,9 @@ void fiq_handler_c(void)
 
 int main(void)
 {
+    // Apaga todos los periféricos excepto UART1
+    PCONP = (1u << 4);
+
     // Inicializa los LEDs
     leds_init();
 
@@ -111,6 +114,11 @@ int main(void)
             uart_print(&myUart1, uint8_tToString(counter));
             uart_print(&myUart1, "\r\n");
             flags = 0;
+        }
+        else
+        {
+            // Duerme la CPU hasta la siguiente interrupción
+            PCON = (1u << 0);
         }
     }
     return 0;

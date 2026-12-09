@@ -78,4 +78,9 @@
 #define T0MCR       (*(volatile uint16_t*) 0xE0004014u)
 #define T0IR        (*(volatile uint8_t*) 0xE0004000u)
 
+
+// Consumo
+#define PCONP       (*(volatile uint32_t*) 0xE01FC0C4u)
+#define PCON        (*(volatile uint8_t*) 0xE01FC0C0u)
+
 #endif
