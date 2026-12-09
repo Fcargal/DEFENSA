@@ -6,7 +6,7 @@ volatile uint8_t flags;
 
 const char* uint8_tToString(uint8_t number)
 {
-    static char sNumber[3];
+    static char sNumber[4];
     if(number >= 100)
     {
         sNumber[0] = (number / 100) + '0';
@@ -97,8 +97,9 @@ int main(void)
     {
         FIO2SET0 = (1u << 2);
     }
-    else
+    else{
         FIO2SET0 = (1u << 3);
+    }
 
     // Envía mensaje si UART se configuró bien
     if(myUart1.configured)
