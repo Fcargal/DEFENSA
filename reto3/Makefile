@@ -31,7 +31,7 @@ LDFLAGS := \
 	-Wl,--gc-sections \
 	-Wl,-Map=$(TARGET).map
 
-OBJS := startup.o uart.o main.o
+OBJS := startup.o uart.o leds.o main.o
 
 
 all: $(TARGET).elf $(TARGET).bin
@@ -42,7 +42,10 @@ startup.o: startup.S
 uart.o: uart.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
-main.o: main.c
+leds.o: leds.c leds.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+main.o: main.c leds.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(TARGET).elf: $(OBJS) linker.ld
@@ -58,9 +61,9 @@ dump: $(TARGET).elf
 clean:
 	rm -f *.o *.elf *.bin *.map
 
-flash:
+flash: $(TARGET).elf
 	openocd -f interface/cmsis-dap.cfg -f mcb2300.cfg -c "adapter speed 100" -c 'program $(TARGET).elf reset exit'
 	# ulink2, el blanco
 	# openocd -f interface/cmsis-dap.cfg -f mcb2300.cfg -c 'program $(TARGET).elf reset exit'
 
-.PHONY: all clean dump
+.PHONY: all clean dump flash
